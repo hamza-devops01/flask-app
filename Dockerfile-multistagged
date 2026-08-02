@@ -1,25 +1,27 @@
-#Stage 1 (where slim image with linux distribution)
-
-FROM python:3.9-slim AS builder
-
+# Build Stage
+FROM python:3.14-slim AS builder
 WORKDIR /app
 
-COPY . .
-
+# Copy dependency file first for efficient caching
+COPY requirements.txt .
 RUN pip install -r requirements.txt --target=/app/deps
 
-#Stage 2 (where we will have just the code and code dependencies without linux distribution)
+# Copy application source code
+COPY . .
 
-FROM gcr.io/distroless/python3-debian1.3
-
+# Final Distroless Stage
+FROM gcr.io/distroless/python3-debian12
 WORKDIR /app
 
-COPY --from=builder/app/deps/app/deps
+# Copy dependencies from the builder stage
+COPY --from=builder /app/deps /app/deps
+COPY --from=builder /app .
 
-COPY --from=builder/app .
+# Set environment variables2
+ENV PYTHONPATH="/app/deps"
 
-ENV pythonpath="/app/deps"
-
+# Expose the application port
 EXPOSE 80
 
+# Run the application
 CMD ["run.py"]
