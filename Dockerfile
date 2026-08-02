@@ -1,5 +1,5 @@
 # 1 Base Image (OS)
-FROM python:3.10.20-slim-bookworm
+FROM python:3.10-slim
 
 # 2 Working-Directory
 WORKDIR /app
